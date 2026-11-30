@@ -3,12 +3,10 @@ function naita(id, tekst) {
     return tekst;
 }
 
-// Читаем значение поля
 function loe(id) {
     return document.getElementById(id).value;
 }
 
-// Если ответа нет
 function kontrolli(tekst) {
     if (tekst === "") {
         return "vastamata";
@@ -17,7 +15,6 @@ function kontrolli(tekst) {
     return tekst;
 }
 
-// Получаем выбранные языки
 function loeKeeled() {
     const kastid = document.getElementsByName("keel");
     const keeled = [];
@@ -31,7 +28,6 @@ function loeKeeled() {
     return keeled.join(", ");
 }
 
-// Получаем выбранный ответ radio
 function loeMeeldib() {
     const nupud = document.getElementsByName("meeldib");
 
@@ -120,7 +116,6 @@ function naitaSoov() {
     return naita("vastus6", "Sinu valik: " + soov);
 }
 
-// Показываем все ответы
 function saada() {
     const keeled = kontrolli(loeKeeled());
     const arvamus = kontrolli(loe("arvamus"));
@@ -141,7 +136,6 @@ function saada() {
     );
 }
 
-// Очищаем форму и ответы
 function puhasta() {
     document.getElementById("kysimustik").reset();
 
