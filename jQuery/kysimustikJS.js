@@ -1,131 +1,219 @@
 function naita(id, tekst) {
     document.getElementById(id).innerHTML = tekst;
+    return tekst;
+}
+
+function loe(id) {
+    return document.getElementById(id).value;
+}
+
+function turvalineTekst(tekst) {
+    return tekst.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+function kontrolli(tekst) {
+    if (tekst === "") {
+        return "vastamata";
+    }
+
+    return turvalineTekst(tekst);
+}
+
+function loeKeeled() {
+    const kastid = document.getElementsByName("keel");
+    const keeled = [];
+
+    for (let i = 0; i < kastid.length; i++) {
+        if (kastid[i].checked) {
+            keeled.push(kastid[i].value);
+        }
+    }
+
+    return keeled.join(", ");
+}
+
+function loeMeeldib() {
+    const nupud = document.getElementsByName("meeldib");
+
+    for (let i = 0; i < nupud.length; i++) {
+        if (nupud[i].checked) {
+            return nupud[i].value;
+        }
+    }
+
+    return "vastamata";
 }
 
 // 1. checkbox
 function naitaKeeled() {
-    const kastid = document.getElementsByName("keel");
-    const valitud = [];
+    const keeled = loeKeeled();
 
-    for (let i = 0; i < kastid.length; i++) {
-        if (kastid[i].checked) {
-            valitud.push(kastid[i].value);
-        }
+    if (keeled === "") {
+        return naita("vastus1", "");
     }
 
-    if (valitud.length > 0) {
-        naita("vastus1", "Sinu valitud programmeerimiskeeled: " + valitud.join(", "));
-    } else {
-        naita("vastus1", "");
-    }
+    return naita(
+        "vastus1",
+        "Sinu valitud programmeerimiskeeled: " + turvalineTekst(keeled)
+    );
 }
 
 // 2. textarea
 function naitaArvamus() {
-    const tekst = document.getElementById("arvamus").value;
+    const tekst = loe("arvamus");
 
-    if (tekst !== "") {
-        naita("vastus2", "Sinu arvamus: " + tekst);
-    } else {
-        naita("vastus2", "");
+    if (tekst === "") {
+        return naita("vastus2", "");
     }
+
+    return naita("vastus2", "Sinu arvamus: " + turvalineTekst(tekst));
 }
 
 // 3. number
 function naitaTunnid() {
-    const tunnid = document.getElementById("tunnid").value;
+    const tunnid = loe("tunnid");
 
-    if (tunnid !== "") {
-        naita("vastus3", "Tegeled programmeerimisega " + tunnid + " tundi nädalas.");
-    } else {
-        naita("vastus3", "");
+    if (tunnid === "") {
+        return naita("vastus3", "");
     }
+
+    return naita(
+        "vastus3",
+        "Tegeled programmeerimisega " + turvalineTekst(tunnid) + " tundi nädalas."
+    );
 }
 
 // 4. radio
 function naitaMeeldib(valik) {
     if (valik === "Jah") {
-        naita("vastus4", 'Programmeerimine meeldib! <span class="smile">😊</span>');
-    } else {
-        naita("vastus4", 'Programmeerimine ei meeldi. <span class="smile">😢</span>');
+        return naita(
+            "vastus4",
+            'Programmeerimine meeldib! <span class="smile">😄</span>'
+        );
+    }
+    else {
+        return naita(
+            "vastus4",
+            'Programmeerimine ei meeldi. <span class="smile">😢</span>'
+        );
     }
 }
 
 // 5. text
 function naitaTooriistad() {
-    const tekst = document.getElementById("tooriistad").value;
+    const tekst = loe("tooriistad");
 
-    if (tekst !== "") {
-        naita("vastus5", "Sinu nimetatud tööriistad: " + tekst);
-    } else {
-        naita("vastus5", "");
+    if (tekst === "") {
+        return naita("vastus5", "");
     }
+else
+{
+    return naita("vastus5", "Sinu nimetatud tööriistad: " + turvalineTekst(tekst));
+}
+
 }
 
 // 6. select
 function naitaSoov() {
-    const valik = document.getElementById("soov").value;
+    const soov = loe("soov");
 
-    if (valik !== "") {
-        naita("vastus6", "Sinu valik: " + valik);
-    } else {
-        naita("vastus6", "");
+    if (soov === "") {
+        return naita("vastus6", "");
     }
+
+    return naita("vastus6", "Sinu valik: " + turvalineTekst(soov));
+}
+
+function kontrolliVormi(puhasta = false) {
+    const valjad = document.querySelectorAll(
+        '#arvamus, #tunnid, #tooriistad, #soov, [name="keel"], [name="meeldib"]'
+    );
+    let viga = false;
+
+    for (const vali of valjad) {
+        const onValik = vali.name === "keel" || vali.name === "meeldib";
+        let tyhi = false;
+
+        if (!puhasta) {
+            if (onValik) {
+                tyhi = !document.querySelector(`[name="${vali.name}"]:checked`);
+            } else {
+                tyhi = vali.value.trim() === "";
+            }
+        }
+
+        if (onValik) {
+            vali.style.outline = tyhi ? "2px solid red" : "";
+        } else {
+            vali.style.borderColor = tyhi ? "red" : "";
+        }
+
+        vali.toggleAttribute("aria-invalid", tyhi);
+        if (tyhi) viga = true;
+    }
+
+    return viga;
+}
+
+function naitaViga() {
+    naita("kokkuvote", '<p id="vormiViga" role="alert" style="color: red">Palun vasta kõigile küsimustele.</p>');
 }
 
 function saada() {
-    const kastid = document.getElementsByName("keel");
-    const valitud = [];
-
-    for (let i = 0; i < kastid.length; i++) {
-        if (kastid[i].checked) {
-            valitud.push(kastid[i].value);
-        }
+    if (kontrolliVormi()) {
+        naitaViga();
+        return false;
     }
 
-    let keeled = valitud.join(", ");
-    let arvamus = $("#arvamus").val();
-    let tunnid = $("#tunnid").val();
-    let tooriistad = $("#tooriistad").val();
-    let soov = $("#soov").val();
+    const html = `
+        <h2>Kokkuvõte</h2>
+        <p><strong>Tead keeli:</strong> ${kontrolli(loeKeeled())}</p>
+        <p><strong>Arvamus õppimisest:</strong> ${kontrolli(loe("arvamus").trim())}</p>
+        <p><strong>Tunde nädalas:</strong> ${kontrolli(loe("tunnid"))}</p>
+        <p><strong>Kas meeldib programmeerida:</strong> ${turvalineTekst(loeMeeldib())}</p>
+        <p><strong>Tööriistad:</strong> ${kontrolli(loe("tooriistad").trim())}</p>
+        <p><strong>Tahaksid õppida:</strong> ${kontrolli(loe("soov"))}</p>
+    `;
 
-    let meeldib = "";
-    const nupud = document.getElementsByName("meeldib");
-
-    for (let i = 0; i < nupud.length; i++) {
-        if (nupud[i].checked) {
-            meeldib = nupud[i].value;
-        }
-    }
-
-    if (keeled.length < 1 || arvamus.length < 1 ||
-        tunnid.length < 1 || meeldib.length < 1 ||
-        tooriistad.length < 1 || soov.length < 1) {
-        $(".viga").show();
-        $("#kokkuvote").hide();
-    } else {
-        $(".viga").hide();
-
-        document.getElementById("kokkuvote").innerHTML =
-            "<h2>Kokkuvõte</h2>" +
-            "<p><strong>Tead keeli:</strong> " + keeled + "</p>" +
-            "<p><strong>Arvamus õppimisest:</strong> " + arvamus + "</p>" +
-            "<p><strong>Tunde nädalas:</strong> " + tunnid + "</p>" +
-            "<p><strong>Kas meeldib programmeerida:</strong> " + meeldib + "</p>" +
-            "<p><strong>Tööriistad:</strong> " + tooriistad + "</p>" +
-            "<p><strong>Tahaksid õppida:</strong> " + soov + "</p>";
-
-        $("#kokkuvote").show();
-    }
+    return naita("kokkuvote", html);
 }
 
 function puhasta() {
-    $(".viga").hide();
     document.getElementById("kysimustik").reset();
+    kontrolliVormi(true);
 
     for (let i = 1; i <= 6; i++) {
-        document.getElementById("vastus" + i).innerHTML = "";
+        naita("vastus" + i, "");
     }
 
-    document.getElementById("kokkuvote").innerHTML = "";
+    return naita("kokkuvote", "");
+}
+
+function seadistaVorm() {
+    const vorm = document.getElementById("kysimustik");
+    if (!vorm) return;
+
+    vorm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        saada();
+    });
+
+    vorm.addEventListener("invalid", function () {
+        if (kontrolliVormi()) naitaViga();
+    }, true);
+
+    function uuendaVigu() {
+        if (document.getElementById("vormiViga") && !kontrolliVormi()) {
+            naita("kokkuvote", "");
+        }
+    }
+
+    vorm.addEventListener("input", uuendaVigu);
+    vorm.addEventListener("change", uuendaVigu);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", seadistaVorm);
+} else {
+    seadistaVorm();
 }
