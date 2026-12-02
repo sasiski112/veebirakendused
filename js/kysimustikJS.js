@@ -15,7 +15,7 @@ function kontrolli(tekst) {
     return tekst;
 }
 
-function loeKeeled() {
+function loeKeel() {
     const kastid = document.getElementsByName("keel");
     const keeled = [];
 
@@ -37,12 +37,12 @@ function loeMeeldib() {
         }
     }
 
-    return "vastamata";
+    return naita;
 }
 
 // 1. checkbox
 function naitaKeeled() {
-    const keeled = loeKeeled();
+    const keeled = loeKeel();
 
     if (keeled === "") {
         return naita("vastus1", "");
@@ -80,18 +80,18 @@ function naitaTunnid() {
 }
 
 // 4. radio
-function naitaMeeldib(valik) {
-    if (valik === "Jah") {
-        return naita(
-            "vastus4",
-            'Programmeerimine meeldib! <span class="smile">😊</span>'
-        );
-    }
+function naitaMeeldib() {
+    let vastus4 = document.getElementById("vastus4");
+    let jah = document.getElementById("jah");
+    let ei = document.getElementById("ei");
 
-    return naita(
-        "vastus4",
-        'Programmeerimine ei meeldi. <span class="smile">😢</span>'
-    );
+    if (jah.checked) {
+        vastus4.innerHTML = "Programmeerimine meeldib!😄";
+    } else if (ei.checked) {
+        vastus4.innerHTML = "Programmeerimine ei meeldi.😢";
+    } else {
+        vastus4.innerHTML = "";
+    }
 }
 
 // 5. text
@@ -117,7 +117,7 @@ function naitaSoov() {
 }
 
 function saada() {
-    const keeled = kontrolli(loeKeeled());
+    const keeled = kontrolli(loeKeel());
     const arvamus = kontrolli(loe("arvamus"));
     const tunnid = kontrolli(loe("tunnid"));
     const meeldib = loeMeeldib();
@@ -145,4 +145,3 @@ function puhasta() {
 
     return naita("kokkuvote", "");
 }
-<a href="../index.html">Avaleht</a>

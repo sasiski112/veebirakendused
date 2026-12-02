@@ -47,8 +47,8 @@
         <tr>
             <td>
                 <p>4. Kas sulle meeldib programmeerida?</p>
-                <label><input type="radio" name="meeldib" value="Jah" onclick="naitaMeeldib('Jah')"> Jah</label>
-                <label><input type="radio" name="meeldib" value="Ei" onclick="naitaMeeldib('Ei')"> Ei</label>
+                <label><input type="radio" id="jah" name="meeldib" value="Jah" onclick="naitaMeeldib()"> Jah</label>
+                <label><input type="radio" id="ei" name="meeldib" value="Ei" onclick="naitaMeeldib()"> Ei</label>
             </td>
             <td class="vastus" id="vastus4"></td>
         </tr>
@@ -86,9 +86,10 @@
 </form>
 
 <div id="kokkuvote"></div>
-
+<br>
 <a href="../index.html" class="tagasi">Avaleht</a>
 
 <script src="../js/kysimustikJS.js"></script>
+
 </body>
 </html>

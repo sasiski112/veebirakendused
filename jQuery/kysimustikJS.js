@@ -211,9 +211,3 @@ function seadistaVorm() {
     vorm.addEventListener("input", uuendaVigu);
     vorm.addEventListener("change", uuendaVigu);
 }
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", seadistaVorm);
-} else {
-    seadistaVorm();
-}
